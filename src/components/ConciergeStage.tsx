@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Square, Volume2, VolumeX } from 'lucide-react';
 import { UI_STRINGS } from '../data/uiStrings';
 import { Language } from '../types/resort';
 
@@ -12,6 +12,7 @@ interface ConciergeStageProps {
   interimTranscript: string;
   speechOutputSupported: boolean;
   onToggleVoiceOutput: () => void;
+  onStopSpeaking: () => void;
   onAvatarClick: () => void;
 }
 
@@ -41,6 +42,7 @@ export const ConciergeStage: React.FC<ConciergeStageProps> = ({
   interimTranscript,
   speechOutputSupported,
   onToggleVoiceOutput,
+  onStopSpeaking,
   onAvatarClick,
 }) => {
   const t = UI_STRINGS[lang];
@@ -68,7 +70,17 @@ export const ConciergeStage: React.FC<ConciergeStageProps> = ({
       className="flex flex-col items-center justify-center pt-1 pb-2 gap-3 relative"
     >
       {speechOutputSupported && (
-        <div className="w-full flex justify-end">
+        <div className="w-full flex flex-wrap items-center justify-end gap-2">
+          {isSpeaking && (
+            <button
+              type="button"
+              onClick={onStopSpeaking}
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full bg-primary-container border border-primary/60 text-xs font-medium text-secondary hover:opacity-90 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+              <span>{t.voiceStopSpeaking}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleVoiceOutput}

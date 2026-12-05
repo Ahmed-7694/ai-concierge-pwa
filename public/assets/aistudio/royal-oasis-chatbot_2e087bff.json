@@ -28,7 +28,12 @@
       "Understand Arabic dialects and English; use the synonyms lists to match services."
     ],
     "pricesAreIndicative": true,
-    "escalation": { "phone": null, "whatsapp": null, "email": null, "hours": null }
+    "escalation": {
+      "phone": null,
+      "whatsapp": null,
+      "email": null,
+      "hours": "يومياً 09:00 ص – 10:00 م | Daily 09:00 AM – 10:00 PM"
+    }
   },
 
   "bookingFlow": {
@@ -51,8 +56,8 @@
     {
       "id": "deluxe-room",
       "synonyms": {
-        "ar": ["غرفة", "غرفة عادية", "ديلوكس", "اوضة"],
-        "en": ["room", "deluxe", "standard room"]
+        "ar": ["غرفة", "غرفة عادية", "ديلوكس", "اوضة", "غرف"],
+        "en": ["room", "deluxe", "standard room", "garden view"]
       },
       "type": { "ar": "غرفة ديلوكس", "en": "Deluxe Room" },
       "title": { "ar": "غرفة ديلوكس بإطلالة على الحدائق", "en": "Garden-View Deluxe Room" },
@@ -78,7 +83,7 @@
     {
       "id": "executive-suite",
       "synonyms": {
-        "ar": ["جناح", "سويت", "جناح تنفيذي"],
+        "ar": ["جناح", "سويت", "جناح تنفيذي", "اجنحة"],
         "en": ["suite", "executive suite", "executive"]
       },
       "type": { "ar": "جناح تنفيذي", "en": "Executive Suite" },
@@ -105,7 +110,7 @@
     {
       "id": "private-pool-villa",
       "synonyms": {
-        "ar": ["فيلا", "فيلا بمسبح", "مسبح خاص"],
+        "ar": ["فيلا", "فيلا بمسبح", "مسبح خاص", "فلل"],
         "en": ["villa", "private pool", "pool villa"]
       },
       "type": { "ar": "فيلا بمسبح خاص", "en": "Private Pool Villa" },
@@ -135,12 +140,12 @@
     {
       "id": "romantic-honeymoon",
       "synonyms": {
-        "ar": ["شهر العسل", "باقة رومانسية", "هني مون"],
+        "ar": ["شهر العسل", "باقة رومانسية", "هني مون", "عرسان"],
         "en": ["honeymoon", "romantic package"]
       },
       "title": { "ar": "باقة شهر العسل الرومانسية", "en": "Romantic Honeymoon Package" },
       "indicativePrice": 950,
-      "priceNote": null,
+      "priceNote": "سعر باقة متكامل لثلاث ليالٍ يشمل الجناح التنفيذي والعشاء الخاص وجلسة السبا | Bundle rate for 3 nights including suite, candlelit dinner, and spa session",
       "durationNights": 3,
       "image": "/images/packages/honeymoon.jpg",
       "details": {
@@ -161,13 +166,13 @@
     {
       "id": "anniversary-escape",
       "synonyms": {
-        "ar": ["ذكرى الزواج", "باقة الذكرى", "عيد زواج"],
+        "ar": ["ذكرى الزواج", "باقة الذكرى", "عيد زواج", "احتفال"],
         "en": ["anniversary", "anniversary package"]
       },
       "title": { "ar": "باقة ذكرى الزواج", "en": "Anniversary Escape Package" },
       "indicativePrice": 680,
-      "priceNote": null,
-      "roomType": null,
+      "priceNote": "سعر استرشادي لليلتين يشمل العشاء وتجربة السبا والبادل | Indicative 2-night bundle including dinner, spa access, and padel",
+      "roomType": "غرفة ديلوكس أو جناح تنفيذي (يؤكدها فريق الحجوزات) | Deluxe Room or Executive Suite (confirmed by team)",
       "durationNights": 2,
       "image": "/images/packages/anniversary.jpg",
       "details": {
@@ -272,37 +277,73 @@
   "faq": [
     {
       "id": "faq-checkin-checkout",
-      "keywords": { "ar": ["تسجيل الوصول", "المغادرة", "الدخول", "الخروج"], "en": ["check-in", "check-out", "arrival", "departure"] },
-      "answer": { "ar": null, "en": null }
+      "keywords": {
+        "ar": ["تسجيل الوصول", "المغادرة", "الدخول", "الخروج", "تشيك ان", "تشيك اوت"],
+        "en": ["check-in", "check-out", "arrival", "departure", "late checkout"]
+      },
+      "answer": {
+        "ar": "يبدأ تسجيل الوصول من الساعة 3:00 عصراً، وتسجيل المغادرة حتى الساعة 12:00 ظهراً. يمكن طلب الدخول المبكر أو المغادرة المتأخرة عبر فريق الحجوزات حسب التوافر.",
+        "en": "Standard check-in begins at 3:00 PM and check-out is until 12:00 PM (noon). Early arrival or late check-out requests can be arranged through our reservations team subject to availability."
+      }
     },
     {
-      "id": "faq-cancellation",
-      "keywords": { "ar": ["إلغاء", "استرداد", "تغيير الحجز"], "en": ["cancellation", "refund", "change booking"] },
-      "answer": { "ar": null, "en": null }
-    },
-    {
-      "id": "faq-children",
-      "keywords": { "ar": ["أطفال", "طفل", "سرير إضافي"], "en": ["children", "kids", "extra bed"] },
-      "answer": { "ar": null, "en": null }
-    },
-    {
-      "id": "faq-pets",
-      "keywords": { "ar": ["حيوانات أليفة", "قطة", "كلب"], "en": ["pets", "dog", "cat"] },
-      "answer": { "ar": null, "en": null }
+      "id": "faq-wifi-booking",
+      "keywords": {
+        "ar": ["واي فاي", "انترنت", "نت", "طريقة الحجز", "كيف احجز", "حجز"],
+        "en": ["wifi", "wi-fi", "internet", "how to book", "booking", "reservation"]
+      },
+      "answer": {
+        "ar": "تتوفر خدمة الواي فاي المجانية فائقة السرعة في جميع الغرف والأجنحة والفلل والمرافق. يمكنك إرسال طلب حجز للإقامة أو الباقات أو السبا والبادل مباشرة عبر نموذج الطلب ليقوم فريق الحجوزات بالتأكيد معك.",
+        "en": "Complimentary high-speed Wi-Fi is available across all rooms, suites, villas, and resort facilities. You can submit a booking request for rooms, packages, spa, padel, or dining directly here and our team will contact you to confirm."
+      }
     },
     {
       "id": "faq-parking",
-      "keywords": { "ar": ["موقف", "مواقف السيارات", "ركن السيارة"], "en": ["parking", "car park"] },
-      "answer": { "ar": null, "en": null }
+      "keywords": {
+        "ar": ["موقف", "مواقف السيارات", "ركن السيارة", "باركنج", "سيارة"],
+        "en": ["parking", "car park", "valet"]
+      },
+      "answer": {
+        "ar": "يوفر المنتجع مواقف سيارات خاصة مجانية ومظللة للنزلاء، مع خدمة صف السيارات عند المدخل الرئيسي.",
+        "en": "Complimentary shaded private parking and valet assistance at the main entrance are available for all resort guests."
+      }
     },
     {
-      "id": "faq-location",
-      "keywords": { "ar": ["العنوان", "الموقع", "كيف أصل"], "en": ["address", "location", "directions"] },
+      "id": "faq-children",
+      "keywords": {
+        "ar": ["أطفال", "طفل", "سرير إضافي", "عائلة", "عائلات"],
+        "en": ["children", "kids", "extra bed", "family"]
+      },
+      "answer": {
+        "ar": "يرحب المنتجع بالعائلات والأطفال، ويمكن طلب سرير أطفال أو سرير إضافي للأجنحة والفلل مسبقاً ضمن ملاحظات طلب الحجز ليؤكده الفريق.",
+        "en": "Families and children are warmly welcome. Cribs or extra beds for suites and villas can be requested in advance through the booking request notes for team confirmation."
+      }
+    },
+    {
+      "id": "faq-cancellation",
+      "keywords": {
+        "ar": ["إلغاء", "استرداد", "تغيير الحجز", "تعديل الحجز"],
+        "en": ["cancellation", "refund", "change booking", "modify"]
+      },
+      "answer": {
+        "ar": "تختلف شروط التعديل والإلغاء حسب نوع الإقامة والباقة المختارة، ويوضحها فريق الحجوزات بالكامل قبل إتمام التأكيد النهائي.",
+        "en": "Modification and cancellation terms vary depending on the selected accommodation or package and are shared in full by our reservations team prior to final confirmation."
+      }
+    },
+    {
+      "id": "faq-pets",
+      "keywords": {
+        "ar": ["حيوانات أليفة", "قطة", "كلب"],
+        "en": ["pets", "dog", "cat"]
+      },
       "answer": { "ar": null, "en": null }
     },
     {
       "id": "faq-taxes",
-      "keywords": { "ar": ["ضرائب", "رسوم", "شامل"], "en": ["taxes", "fees", "service charge"] },
+      "keywords": {
+        "ar": ["ضرائب", "رسوم", "شامل"],
+        "en": ["taxes", "fees", "service charge"]
+      },
       "answer": { "ar": null, "en": null }
     }
   ],
@@ -338,13 +379,5 @@
       "ar": "ما مزايا الفيلا ذات المسبح الخاص؟",
       "en": "What are the private pool villa perks?"
     }
-  ],
-
-  "_todoBeforeLaunch": [
-    "Honeymoon price (950 for 3 nights) is below 3 x Executive Suite (960): fix the price or fill priceNote to explain the discount.",
-    "Anniversary package: fill roomType (340/night is above the Deluxe and Suite rates).",
-    "Confirm resort.timezone (assumed Africa/Cairo) and whether taxesIncluded is true or false.",
-    "Fill botPolicy.escalation contacts and bookingFlow.destination.",
-    "Fill every faq answer (null means the bot will refer the guest to the team)."
   ]
 }

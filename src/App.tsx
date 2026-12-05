@@ -4,6 +4,8 @@ import {
   ClipboardList,
   MessageSquare,
   ShieldCheck,
+  Square,
+  Volume2,
   WifiOff,
 } from 'lucide-react';
 import { AdminView } from './components/AdminView';
@@ -38,6 +40,9 @@ import { detectQueryLanguage, searchKnowledgeBaseOffline } from './utils/localCo
 type ActiveView = 'concierge' | 'directory' | 'requests' | 'admin';
 type DirectoryTab = 'accommodations' | 'facilities' | 'packages' | 'faq';
 
+const CONCIERGE_API_URL =
+  (import.meta.env.VITE_CONCIERGE_API_URL as string | undefined)?.trim() || '/api/concierge';
+
 function buildWelcomeGreeting(kb: RoyalOasisChatbotData, lang: Language): string {
   if (lang === 'ar') {
     return `أهلاً بك في ${kb.resort.name.ar} — ${kb.resort.tagline.ar}. كيف يمكنني مساعدتك اليوم؟`;
@@ -69,7 +74,7 @@ export default function App() {
 
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [apiNotice, setApiNotice] = useState<string | null>(null);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
 
   const [qrOpen, setQrOpen] = useState(false);
   const [bookingModalState, setBookingModalState] = useState<{
@@ -116,13 +121,13 @@ export default function App() {
 
       setMessages((prev) => [...prev, guestMsg]);
       setInputText('');
-      setApiNotice(null);
       setIsLoading(true);
 
-      const handleLocalMatch = (notice?: string) => {
+      const handleLocalMatch = () => {
         const localRes = searchKnowledgeBaseOffline(trimmed, kb, replyLang);
+        const msgId = `msg-${Date.now()}-c`;
         const replyMsg: ChatMessage = {
-          id: `msg-${Date.now()}-c`,
+          id: msgId,
           role: 'concierge',
           text: localRes.reply,
           timestamp: new Date().toISOString(),
@@ -131,7 +136,7 @@ export default function App() {
           suggestedItemId: localRes.suggestedItemId,
         };
         setMessages((prev) => [...prev, replyMsg]);
-        if (notice) setApiNotice(notice);
+        setSpeakingMessageId(msgId);
         speak(localRes.reply, localRes.replyLanguage);
       };
 
@@ -142,38 +147,38 @@ export default function App() {
       }
 
       try {
-        const res = await fetch('/api/concierge', {
+        const res = await fetch(CONCIERGE_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             query: trimmed,
             language: replyLang,
-            knowledgeBase: kb,
+            kb,
             history: messages.slice(-6).map((m) => ({ role: m.role, text: m.text })),
           }),
         });
 
         if (!res.ok) {
-          handleLocalMatch(t.apiNoticeFallback);
-          setIsLoading(false);
+          handleLocalMatch();
           return;
         }
 
         const data = (await res.json()) as {
           reply?: string;
+          fallback?: boolean;
           suggestedBookingType?: BookingRequestType;
           suggestedItemId?: string;
         };
 
         const replyText = data.reply?.trim();
-        if (!replyText) {
-          handleLocalMatch(t.apiNoticeFallback);
-          setIsLoading(false);
+        if (data.fallback || !replyText) {
+          handleLocalMatch();
           return;
         }
 
+        const msgId = `msg-${Date.now()}-c`;
         const aiMsg: ChatMessage = {
-          id: `msg-${Date.now()}-c`,
+          id: msgId,
           role: 'concierge',
           text: replyText,
           timestamp: new Date().toISOString(),
@@ -182,15 +187,16 @@ export default function App() {
           suggestedItemId: data.suggestedItemId,
         };
         setMessages((prev) => [...prev, aiMsg]);
+        setSpeakingMessageId(msgId);
         speak(replyText, replyLang);
       } catch {
-        handleLocalMatch(t.apiNoticeFallback);
+        handleLocalMatch();
       } finally {
         setIsLoading(false);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isLoading, isOnline, kb, lang, messages, t.apiNoticeFallback]
+    [isLoading, isOnline, kb, lang, messages]
   );
 
   const {
@@ -203,11 +209,18 @@ export default function App() {
     interimTranscript,
     speechOutputSupported,
     toggleListening,
+    stopListening,
     speak,
     stopSpeaking,
   } = useSpeechConcierge(lang, (transcript) => {
     void sendQuery(transcript);
   });
+
+  useEffect(() => {
+    if (!isSpeaking) {
+      setSpeakingMessageId(null);
+    }
+  }, [isSpeaking]);
 
   const handleOpenBookingModal = (type: BookingRequestType, itemId?: string) => {
     setBookingModalState({
@@ -250,11 +263,12 @@ export default function App() {
     if (isSpeaking) {
       stopSpeaking();
     } else {
-      toggleListening();
+      void toggleListening();
     }
   };
 
   const handleLanguageToggle = () => {
+    stopListening();
     stopSpeaking();
     clearSpeechNotice();
     setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
@@ -385,14 +399,19 @@ export default function App() {
               if (voiceEnabled) stopSpeaking();
               setVoiceEnabled((v) => !v);
             }}
+            onStopSpeaking={stopSpeaking}
             onAvatarClick={handleAvatarClick}
           />
 
-          {/* Speech fallback / API notice */}
+          {/* Speech fallback / permission notice */}
           {speechNotice && (
             <div className="rounded-xl bg-surface-container border border-outline px-3.5 py-2.5 text-xs text-on-surface-variant flex items-center justify-between gap-2">
               <span>
-                {speechNotice === 'denied' ? t.voicePermissionDenied : t.voiceFallbackNotice}
+                {speechNotice === 'denied'
+                  ? t.voicePermissionDenied
+                  : speechNotice === 'no_speech'
+                    ? t.voiceNoSpeech
+                    : t.voiceFallbackNotice}
               </span>
               <button
                 type="button"
@@ -404,46 +423,75 @@ export default function App() {
             </div>
           )}
 
-          {apiNotice && (
-            <div className="rounded-xl bg-surface-container border border-outline px-3.5 py-2 text-xs text-secondary">
-              {apiNotice}
-            </div>
-          )}
-
           {/* Conversation Feed */}
           <div className="flex flex-col gap-2.5 max-h-[260px] sm:max-h-[300px] overflow-y-auto pe-1">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                  msg.role === 'guest'
-                    ? 'self-end bg-surface-container-high border border-outline-variant text-on-surface'
-                    : 'self-start bg-surface-container border border-outline text-on-surface'
-                }`}
-              >
-                <p className="whitespace-pre-line">{msg.text}</p>
+            {messages.map((msg) => {
+              const isPlayingThis = isSpeaking && speakingMessageId === msg.id;
+              const msgLang = detectQueryLanguage(msg.text, lang, true);
+              return (
+                <div
+                  key={msg.id}
+                  className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    msg.role === 'guest'
+                      ? 'self-end bg-surface-container-high border border-outline-variant text-on-surface'
+                      : 'self-start bg-surface-container border border-outline text-on-surface'
+                  }`}
+                >
+                  <p className="whitespace-pre-line">{msg.text}</p>
 
-                {msg.role === 'concierge' && msg.source && msg.source !== 'system' && (
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline/60 text-[11px] text-on-surface-variant">
-                    <span>
-                      {msg.source === 'ai' ? t.sourceAi : t.sourceKb}
-                    </span>
+                  {msg.role === 'concierge' && (
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline/60 text-[11px] text-on-surface-variant">
+                      <div className="flex items-center gap-2.5">
+                        {msg.source && msg.source !== 'system' && (
+                          <span>
+                            {msg.source === 'ai' ? t.sourceAi : t.sourceKb}
+                          </span>
+                        )}
 
-                    {msg.suggestedBookingType && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleOpenBookingModal(msg.suggestedBookingType!, msg.suggestedItemId)
-                        }
-                        className="text-secondary font-medium hover:underline"
-                      >
-                        {t.requestStaffAction} →
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
+                        {speechOutputSupported && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isPlayingThis) {
+                                stopSpeaking();
+                              } else {
+                                setSpeakingMessageId(msg.id);
+                                speak(msg.text, msgLang, { force: true });
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 text-secondary hover:underline font-medium"
+                          >
+                            {isPlayingThis ? (
+                              <>
+                                <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                                <span>{t.voiceStopSpeaking}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 className="w-3 h-3" aria-hidden="true" />
+                                <span>{t.voiceReplay}</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      {msg.suggestedBookingType && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenBookingModal(msg.suggestedBookingType!, msg.suggestedItemId)
+                          }
+                          className="text-secondary font-medium hover:underline"
+                        >
+                          {t.requestStaffAction} →
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
 
             {isLoading && (
               <div className="self-start rounded-2xl bg-surface-container border border-outline px-4 py-3 text-xs text-secondary">
@@ -519,7 +567,7 @@ export default function App() {
             />
             <button
               type="button"
-              onClick={toggleListening}
+              onClick={() => void toggleListening()}
               aria-label={t.micAria}
               className={`inline-flex items-center justify-center w-11 h-11 rounded-full shrink-0 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
                 isListening

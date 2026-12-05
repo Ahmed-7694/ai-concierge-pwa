@@ -46,7 +46,7 @@ async function createServer() {
 
   app.post('/api/concierge', async (req, res) => {
     try {
-      const { query, language, knowledgeBase, history } = req.body ?? {};
+      const { query, language, kb, knowledgeBase, history } = req.body ?? {};
 
       if (typeof query !== 'string' || !query.trim()) {
         res.status(400).json({ error: 'Query text is required.' });
@@ -55,14 +55,14 @@ async function createServer() {
 
       const ai = getGeminiClient();
       if (!ai) {
-        res.status(503).json({
-          error: 'GEMINI_API_KEY is not configured in environment secrets.',
-          code: 'MISSING_API_KEY',
+        res.json({
+          fallback: true,
+          reason: 'missing_api_key',
         });
         return;
       }
 
-      const activeKb = knowledgeBase ?? loadDefaultChatbotJson();
+      const activeKb = kb ?? knowledgeBase ?? loadDefaultChatbotJson();
       const policy = (activeKb as { botPolicy?: { matchUserLanguage?: boolean; defaultLanguage?: string; tone?: Record<string, string>; rules?: string[]; pricesAreIndicative?: boolean } }).botPolicy;
       const defaultLang = policy?.defaultLanguage === 'en' ? 'en' : 'ar';
       const preferredUiLang = language === 'en' || language === 'ar' ? language : defaultLang;
@@ -83,10 +83,10 @@ LANGUAGE & TONE:
 STRICT BOT POLICY RULES (NON-NEGOTIABLE):
 ${(policy?.rules ?? []).map((r, i) => `${i + 1}. ${r}`).join('\n')}
 - Answer ONLY from the Resort JSON below. NEVER invent prices, hours, policies, taxes, contact details, or availability.
-- Whenever any field is null or missing (e.g., taxesIncluded is null, faq answer is null, escalation contact is null, package priceNote or roomType is null), explicitly apologize / state that you do not have that detail in the directory and offer to connect the guest with the reservations team via a bookingFlow request.
+- Whenever any field is null or missing (e.g., taxesIncluded is null, faq answer is null, escalation contact is null), explicitly apologize politely without exposing technical field names like "null", state that this detail is not currently listed in the directory, and invite the guest to connect with the reservations team via a booking request.
 - pricesAreIndicative is ${String(policy?.pricesAreIndicative ?? true)}. Whenever quoting ANY price, explicitly mention that it is an indicative price (سعر استرشادي / indicative price).
 - NEVER confirm a booking, reservation, or room/court/spa availability. Instead, collect or invite the guest to submit their request using bookingFlow so the reservations team can contact them to confirm.
-- Keep answers short and clear, and end with ONE relevant follow-up question.
+- Keep answers warm, clear, and concise, and end with ONE relevant follow-up question.
 
 SINGLE SOURCE OF TRUTH JSON:
 ${JSON.stringify(activeKb)}`;
@@ -96,7 +96,7 @@ ${JSON.stringify(activeKb)}`;
         : query.trim();
 
       const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+        model: 'gemini-2.5-flash',
         contents,
         config: {
           systemInstruction,
@@ -124,7 +124,7 @@ ${JSON.stringify(activeKb)}`;
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
-        res.status(502).json({ error: 'Empty response from AI concierge service.' });
+        res.json({ fallback: true, reason: 'empty_ai_response' });
         return;
       }
 
@@ -146,8 +146,8 @@ ${JSON.stringify(activeKb)}`;
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unexpected server error.';
-      console.error('[Concierge API error]', message);
-      res.status(500).json({ error: message });
+      console.warn('[Concierge API fallback]', message);
+      res.json({ fallback: true, reason: 'ai_unavailable' });
     }
   });
 
