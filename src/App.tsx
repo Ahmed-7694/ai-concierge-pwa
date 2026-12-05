@@ -136,8 +136,9 @@ export default function App() {
           suggestedItemId: localRes.suggestedItemId,
         };
         setMessages((prev) => [...prev, replyMsg]);
-        setSpeakingMessageId(msgId);
-        speak(localRes.reply, localRes.replyLanguage);
+        if (speak(localRes.reply, localRes.replyLanguage)) {
+          setSpeakingMessageId(msgId);
+        }
       };
 
       if (!isOnline) {
@@ -187,8 +188,9 @@ export default function App() {
           suggestedItemId: data.suggestedItemId,
         };
         setMessages((prev) => [...prev, aiMsg]);
-        setSpeakingMessageId(msgId);
-        speak(replyText, replyLang);
+        if (speak(replyText, replyLang)) {
+          setSpeakingMessageId(msgId);
+        }
       } catch {
         handleLocalMatch();
       } finally {
@@ -411,7 +413,9 @@ export default function App() {
                   ? t.voicePermissionDenied
                   : speechNotice === 'no_speech'
                     ? t.voiceNoSpeech
-                    : t.voiceFallbackNotice}
+                    : speechNotice === 'arabic_voice_unavailable'
+                      ? t.voiceArabicUnavailable
+                      : t.voiceFallbackNotice}
               </span>
               <button
                 type="button"
@@ -454,9 +458,8 @@ export default function App() {
                             onClick={() => {
                               if (isPlayingThis) {
                                 stopSpeaking();
-                              } else {
+                              } else if (speak(msg.text, msgLang, { force: true })) {
                                 setSpeakingMessageId(msg.id);
-                                speak(msg.text, msgLang, { force: true });
                               }
                             }}
                             className="inline-flex items-center gap-1 text-secondary hover:underline font-medium"

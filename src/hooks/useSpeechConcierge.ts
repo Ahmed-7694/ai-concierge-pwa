@@ -1,7 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Language } from '../types/resort';
 
-export type SpeechNoticeType = 'unsupported' | 'denied' | 'no_speech' | 'insecure' | null;
+export type SpeechNoticeType =
+  | 'unsupported'
+  | 'denied'
+  | 'no_speech'
+  | 'insecure'
+  | 'arabic_voice_unavailable'
+  | null;
+
+function sanitizeTextForSpeech(text: string, targetLang: Language): string {
+  const currencyReplacement = targetLang === 'ar' ? ' دولار ' : ' US dollars ';
+  return text
+    .replace(/\bUSD\b/gi, currencyReplacement)
+    .replace(/[—–•*·→←]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -103,48 +118,105 @@ export function useSpeechConcierge(
   }, [speechOutputSupported]);
 
   const speak = useCallback(
-    (text: string, targetLang: Language, options?: { force?: boolean }) => {
+    (text: string, targetLang: Language, options?: { force?: boolean }): boolean => {
       const shouldSpeak = options?.force ? true : voiceEnabled;
-      if (!speechOutputSupported || !shouldSpeak || !text.trim()) return;
+      if (!speechOutputSupported || !shouldSpeak || !text.trim()) return false;
+
+      const cleanedText = sanitizeTextForSpeech(text, targetLang);
+      if (!cleanedText) return false;
+
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = targetLang === 'ar' ? 'ar-SA' : 'en-US';
-        utterance.rate = targetLang === 'ar' ? 0.96 : 0.98;
-        utterance.pitch = 1;
+        utteranceRef.current = null;
 
         const availableVoices =
           voicesRef.current.length > 0
             ? voicesRef.current
             : window.speechSynthesis.getVoices();
-        const prefix = targetLang === 'ar' ? 'ar' : 'en';
-        const exactRegion = targetLang === 'ar' ? 'ar-sa' : 'en-us';
-        const exactMatch = availableVoices.find((v) =>
-          v.lang.toLowerCase().startsWith(exactRegion)
-        );
-        const prefixMatch = availableVoices.find((v) =>
-          v.lang.toLowerCase().startsWith(prefix)
-        );
-        if (exactMatch ?? prefixMatch) {
-          utterance.voice = exactMatch ?? prefixMatch ?? null;
+
+        const isArabic = targetLang.toLowerCase().startsWith('ar');
+
+        if (isArabic) {
+          const arabicVoice =
+            availableVoices.find((v) => v.lang.toLowerCase().startsWith('ar-sa')) ??
+            availableVoices.find((v) => v.lang.toLowerCase().startsWith('ar'));
+
+          if (!arabicVoice) {
+            setIsSpeaking(false);
+            setSpeechNotice('arabic_voice_unavailable');
+            return false;
+          }
+
+          const utterance = new SpeechSynthesisUtterance(cleanedText);
+          utterance.voice = arabicVoice;
+          utterance.lang = arabicVoice.lang || 'ar-SA';
+          utterance.rate = 0.96;
+          utterance.pitch = 1;
+
+          utteranceRef.current = utterance;
+          utterance.onstart = () => {
+            if (utteranceRef.current === utterance) {
+              setIsSpeaking(true);
+            }
+          };
+          utterance.onend = () => {
+            if (utteranceRef.current === utterance) {
+              utteranceRef.current = null;
+              setIsSpeaking(false);
+            }
+          };
+          utterance.onerror = () => {
+            if (utteranceRef.current === utterance) {
+              utteranceRef.current = null;
+              setIsSpeaking(false);
+            }
+          };
+
+          setSpeechNotice((prev) => (prev === 'arabic_voice_unavailable' ? null : prev));
+          setIsSpeaking(true);
+          window.speechSynthesis.speak(utterance);
+          return true;
         }
 
+        const englishVoice =
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith('en-us')) ??
+          availableVoices.find((v) => v.lang.toLowerCase().startsWith('en'));
+
+        const utterance = new SpeechSynthesisUtterance(cleanedText);
+        if (englishVoice) {
+          utterance.voice = englishVoice;
+        }
+        utterance.lang = englishVoice?.lang || 'en-US';
+        utterance.rate = 0.98;
+        utterance.pitch = 1;
+
         utteranceRef.current = utterance;
-        utterance.onstart = () => setIsSpeaking(true);
+        utterance.onstart = () => {
+          if (utteranceRef.current === utterance) {
+            setIsSpeaking(true);
+          }
+        };
         utterance.onend = () => {
-          utteranceRef.current = null;
-          setIsSpeaking(false);
+          if (utteranceRef.current === utterance) {
+            utteranceRef.current = null;
+            setIsSpeaking(false);
+          }
         };
         utterance.onerror = () => {
-          utteranceRef.current = null;
-          setIsSpeaking(false);
+          if (utteranceRef.current === utterance) {
+            utteranceRef.current = null;
+            setIsSpeaking(false);
+          }
         };
 
+        setSpeechNotice((prev) => (prev === 'arabic_voice_unavailable' ? null : prev));
         setIsSpeaking(true);
         window.speechSynthesis.speak(utterance);
+        return true;
       } catch {
         utteranceRef.current = null;
         setIsSpeaking(false);
+        return false;
       }
     },
     [speechOutputSupported, voiceEnabled]
