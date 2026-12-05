@@ -1,0 +1,6 @@
+{
+  "name": "Royal Oasis Resort — AI Concierge",
+  "description": "Bilingual Arabic & English private concierge PWA for Royal Oasis Resort (منتجع الواحة الملكي), featuring voice interaction, resort directory, staff handoff requests, QR access, and admin management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0C0D10;
+  --color-slate-glass: #15171D;
+  --color-champagne-gold: #D4AF37;
+  --color-champagne-light: #E5C76B;
+  --color-muted-bronze: #2A261D;
+  --color-warm-ivory: #F8F6F0;
+  --color-muted-stone: #9E9A90;
+
+  --color-primary: #D4AF37;
+  --color-on-primary: #0C0D10;
+  --color-primary-container: #241A00;
+  --color-on-primary-container: #FFEFCC;
+  --color-secondary: #E5C76B;
+  --color-on-secondary: #0C0D10;
+  --color-surface: #0C0D10;
+  --color-on-surface: #F8F6F0;
+  --color-surface-container-low: #121419;
+  --color-surface-container: #15171D;
+  --color-surface-container-high: #1E2028;
+  --color-on-surface-variant: #9E9A90;
+  --color-outline: #2A261D;
+  --color-outline-variant: #3D372A;
+  --color-success: #6EE7B7;
+  --color-on-success: #052E16;
+  --color-error: #FFB4AB;
+  --color-on-error: #410002;
+
+  --font-display: "Crimson Pro", "IBM Plex Sans Arabic", Georgia, serif;
+  --font-headline: "Crimson Pro", "IBM Plex Sans Arabic", Georgia, serif;
+  --font-title: "Commissioner", "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "Commissioner", "IBM Plex Sans Arabic", sans-serif;
+  --font-label: "Commissioner", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0C0D10;
+    color: #F8F6F0;
+    font-family: var(--font-body);
+  }
+
+  [dir="rtl"] body {
+    font-family: "IBM Plex Sans Arabic", "Commissioner", sans-serif;
+  }
+
+  [dir="rtl"] .font-headline,
+  [dir="rtl"] .font-display {
+    font-family: "IBM Plex Sans Arabic", "Crimson Pro", serif;
+  }
+}
+
+@keyframes voiceWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes voiceWaveActive {
+  0%, 100% {
+    transform: scaleY(0.25);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes haloBreathe {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.85;
+  }
+}
+
+.wave-bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voiceWave 1800ms ease-in-out infinite;
+}
+
+.wave-bar-active {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: voiceWaveActive 700ms ease-in-out infinite;
+}
+
+.wave-bar-idle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0.42);
+  opacity: 0.45;
+  transition: transform 240ms ease-out, opacity 240ms ease-out;
+}
+
+.halo-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haloBreathe 3200ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-bar,
+  .wave-bar-active,
+  .halo-ring {
+    animation: none;
+  }
+}
+
+/* Subtle luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0C0D10;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2A261D;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3D372A;
+}

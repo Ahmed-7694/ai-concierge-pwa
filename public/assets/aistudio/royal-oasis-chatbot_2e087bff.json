@@ -1,0 +1,350 @@
+{
+  "resort": {
+    "id": "royal-oasis-resort",
+    "currency": "USD",
+    "taxesIncluded": null,
+    "timezone": "Africa/Cairo",
+    "theme": { "primary": "#0B192C", "surface": "#FAF7F2", "accent": "#C6A15B" },
+    "name": { "ar": "منتجع الواحة الملكي", "en": "Royal Oasis Resort" },
+    "tagline": {
+      "ar": "إقامة هادئة تجمع بين دفء الضيافة والخصوصية التامة",
+      "en": "Serene luxury blending warm hospitality with complete privacy"
+    }
+  },
+
+  "botPolicy": {
+    "defaultLanguage": "ar",
+    "matchUserLanguage": true,
+    "tone": {
+      "ar": "دافئ ومهذب ومختصر",
+      "en": "Warm, polite, concise"
+    },
+    "rules": [
+      "Answer only from this file. Never invent prices, hours, policies, or availability.",
+      "If a field is null or missing, say you don't have that detail and offer to connect the guest with the reservations team.",
+      "All prices are indicative per the pricesAreIndicative flag; always say so when quoting a price.",
+      "Never confirm a booking or availability. Collect the details in bookingFlow and hand them to the team.",
+      "Keep answers short; offer one relevant follow-up at the end.",
+      "Understand Arabic dialects and English; use the synonyms lists to match services."
+    ],
+    "pricesAreIndicative": true,
+    "escalation": { "phone": null, "whatsapp": null, "email": null, "hours": null }
+  },
+
+  "bookingFlow": {
+    "supportedRequests": ["room", "package", "spa", "padel", "dining"],
+    "requiredFields": {
+      "room": ["guestName", "phone", "checkIn", "checkOut", "guests", "accommodationId"],
+      "package": ["guestName", "phone", "checkIn", "packageId", "guests"],
+      "spa": ["guestName", "phone", "date", "time", "treatment", "guests"],
+      "padel": ["guestName", "phone", "date", "time", "durationHours", "needsCoach"],
+      "dining": ["guestName", "phone", "date", "time", "guests"]
+    },
+    "destination": null,
+    "confirmationMessage": {
+      "ar": "استلمنا طلبك، وسيتواصل معك فريق الحجوزات للتأكيد.",
+      "en": "We've received your request. Our reservations team will contact you to confirm."
+    }
+  },
+
+  "accommodations": [
+    {
+      "id": "deluxe-room",
+      "synonyms": {
+        "ar": ["غرفة", "غرفة عادية", "ديلوكس", "اوضة"],
+        "en": ["room", "deluxe", "standard room"]
+      },
+      "type": { "ar": "غرفة ديلوكس", "en": "Deluxe Room" },
+      "title": { "ar": "غرفة ديلوكس بإطلالة على الحدائق", "en": "Garden-View Deluxe Room" },
+      "indicativePricePerNight": 180,
+      "areaSqm": 42,
+      "maxGuests": 2,
+      "image": "/images/rooms/deluxe-room.jpg",
+      "features": {
+        "ar": [
+          "شرفة خاصة مطلة على المساحات الخضراء",
+          "سرير كينغ بملاءات قطنية فاخرة",
+          "ركن عمل وقهوة مختصة",
+          "واي فاي سريع وحمام مطري"
+        ],
+        "en": [
+          "Private balcony overlooking lush gardens",
+          "King bed with high-thread-count linens",
+          "Work desk and specialty coffee corner",
+          "High-speed Wi-Fi and rain shower"
+        ]
+      }
+    },
+    {
+      "id": "executive-suite",
+      "synonyms": {
+        "ar": ["جناح", "سويت", "جناح تنفيذي"],
+        "en": ["suite", "executive suite", "executive"]
+      },
+      "type": { "ar": "جناح تنفيذي", "en": "Executive Suite" },
+      "title": { "ar": "جناح تنفيذي بغرفة معيشة مستقلة", "en": "Executive Suite with Separate Lounge" },
+      "indicativePricePerNight": 320,
+      "areaSqm": 78,
+      "maxGuests": 3,
+      "image": "/images/rooms/executive-suite.jpg",
+      "features": {
+        "ar": [
+          "صالة استقبال منفصلة وطاولة طعام صغيرة",
+          "إطلالة بانورامية على المسبح الرئيسي",
+          "دخول مميز إلى اللاونج التنفيذي",
+          "حوض استحمام مستقل وخدمة غرف يومية"
+        ],
+        "en": [
+          "Separate living room and dining nook",
+          "Panoramic view of the main pool",
+          "Executive lounge access privileges",
+          "Freestanding soaking tub and daily turndown"
+        ]
+      }
+    },
+    {
+      "id": "private-pool-villa",
+      "synonyms": {
+        "ar": ["فيلا", "فيلا بمسبح", "مسبح خاص"],
+        "en": ["villa", "private pool", "pool villa"]
+      },
+      "type": { "ar": "فيلا بمسبح خاص", "en": "Private Pool Villa" },
+      "title": { "ar": "فيلا ملكية بمسبح خاص وفناء معزول", "en": "Private Pool Villa with Secluded Courtyard" },
+      "indicativePricePerNight": 590,
+      "areaSqm": 165,
+      "maxGuests": 4,
+      "image": "/images/rooms/private-pool-villa.jpg",
+      "features": {
+        "ar": [
+          "مسبح خاص يمكن التحكم في حرارته",
+          "فناء خارجي مظلل وجلسة مسائية",
+          "غرفتا نوم وحمامان بتشطيبات رخامية",
+          "خدمة كونسيرج مخصصة وتوصيل من المطار"
+        ],
+        "en": [
+          "Temperature-controlled private plunge pool",
+          "Shaded courtyard and evening lounge deck",
+          "Two bedrooms and two marble-finished baths",
+          "Dedicated concierge and airport transfer"
+        ]
+      }
+    }
+  ],
+
+  "packages": [
+    {
+      "id": "romantic-honeymoon",
+      "synonyms": {
+        "ar": ["شهر العسل", "باقة رومانسية", "هني مون"],
+        "en": ["honeymoon", "romantic package"]
+      },
+      "title": { "ar": "باقة شهر العسل الرومانسية", "en": "Romantic Honeymoon Package" },
+      "indicativePrice": 950,
+      "priceNote": null,
+      "durationNights": 3,
+      "image": "/images/packages/honeymoon.jpg",
+      "details": {
+        "ar": [
+          "إقامة 3 ليالٍ في جناح تنفيذي مع تجهيز خاص للغرفة",
+          "عشاء خاص على ضوء الشموع في الهواء الطلق",
+          "جلسة مساج زوجية لمدة 60 دقيقة في السبا",
+          "إفطار صباحي داخل الجناح ومغادرة مرنة حسب التوافر"
+        ],
+        "en": [
+          "3-night stay in an Executive Suite with romantic room setup",
+          "Private candlelit outdoor dinner for two",
+          "60-minute couples massage at the spa",
+          "In-suite breakfast and late checkout subject to availability"
+        ]
+      }
+    },
+    {
+      "id": "anniversary-escape",
+      "synonyms": {
+        "ar": ["ذكرى الزواج", "باقة الذكرى", "عيد زواج"],
+        "en": ["anniversary", "anniversary package"]
+      },
+      "title": { "ar": "باقة ذكرى الزواج", "en": "Anniversary Escape Package" },
+      "indicativePrice": 680,
+      "priceNote": null,
+      "roomType": null,
+      "durationNights": 2,
+      "image": "/images/packages/anniversary.jpg",
+      "details": {
+        "ar": [
+          "إقامة ليلتين مع ترحيب خاص وكعكة احتفالية",
+          "قائمة تذوق مختارة في المطعم الرئيسي",
+          "دخول مجاني إلى السبا وملاعب البادل لمدة ساعتين",
+          "جلسة تصوير تذكارية قصيرة داخل أروقة المنتجع"
+        ],
+        "en": [
+          "2-night stay with welcome amenities and celebratory cake",
+          "Curated tasting menu at the main restaurant",
+          "Complimentary spa access and 2 hours of padel court play",
+          "Mini keepsake photo session on resort grounds"
+        ]
+      }
+    }
+  ],
+
+  "diningAndServices": [
+    {
+      "id": "main-restaurant",
+      "category": "dining",
+      "synonyms": {
+        "ar": ["مطعم", "ريستوران", "النخيل", "فطار", "غداء", "عشاء"],
+        "en": ["restaurant", "al nakheel", "breakfast", "lunch", "dinner"]
+      },
+      "name": { "ar": "المطعم الرئيسي — النخيل", "en": "Main Restaurant — Al Nakheel" },
+      "hours": { "open": "07:00", "close": "23:00", "crossesMidnight": false },
+      "hoursDisplay": { "ar": "07:00 ص – 11:00 م", "en": "07:00 AM – 11:00 PM" },
+      "details": {
+        "ar": "بوفيه إفطار عالمي، أطباق متوسطية وشرقية طازجة، وخيارات نباتية وخالية من الغلوتين طوال اليوم.",
+        "en": "International breakfast buffet, fresh Mediterranean and regional dishes, and plant-based or gluten-free options all day."
+      }
+    },
+    {
+      "id": "coffee-shop",
+      "category": "dining",
+      "synonyms": {
+        "ar": ["كوفي شوب", "كافيه", "قهوة", "ركن الواحة"],
+        "en": ["coffee shop", "cafe", "coffee", "oasis corner"]
+      },
+      "name": { "ar": "الكوفي شوب — ركن الواحة", "en": "Coffee Shop — Oasis Corner" },
+      "hours": { "open": "08:00", "close": "22:00", "crossesMidnight": false },
+      "hoursDisplay": { "ar": "08:00 ص – 10:00 م", "en": "08:00 AM – 10:00 PM" },
+      "details": {
+        "ar": "إسبريسو وقهوة مقطرة، مخبوزات صباحية طازجة، وحلويات خفيفة ومشروبات باردة.",
+        "en": "Espresso and pour-over coffee, fresh morning pastries, light desserts, and chilled refreshments."
+      }
+    },
+    {
+      "id": "lounge",
+      "category": "dining",
+      "synonyms": {
+        "ar": ["لاونج", "شرفة الغروب", "جلسة مسائية", "موكتيل"],
+        "en": ["lounge", "sunset terrace", "mocktails", "evening drinks"]
+      },
+      "name": { "ar": "اللاونج — شرفة الغروب", "en": "Lounge — Sunset Terrace" },
+      "hours": { "open": "16:00", "close": "01:00", "crossesMidnight": true },
+      "hoursDisplay": { "ar": "04:00 م – 01:00 ص", "en": "04:00 PM – 01:00 AM" },
+      "details": {
+        "ar": "جلسات هادئة مع شاي الأعشاب والموكاتيل، ومقبلات مسائية وموسيقى خفيفة.",
+        "en": "Calm evening seating with herbal teas and mocktails, evening small plates, and soft ambient music."
+      }
+    },
+    {
+      "id": "spa",
+      "category": "wellness",
+      "bookable": true,
+      "bookingType": "spa",
+      "synonyms": {
+        "ar": ["سبا", "مساج", "ساونا", "بخار", "استرخاء"],
+        "en": ["spa", "massage", "sauna", "steam", "wellness"]
+      },
+      "name": { "ar": "السبا — واحة السكينة", "en": "Spa — Serenity Sanctuary" },
+      "hours": { "open": "09:00", "close": "21:00", "crossesMidnight": false },
+      "hoursDisplay": { "ar": "09:00 ص – 09:00 م", "en": "09:00 AM – 09:00 PM" },
+      "details": {
+        "ar": "جلسات استرخاء وعلاج عضلي، ساونا وبخار، وغرف هادئة للرجال والسيدات مع حجز مسبق.",
+        "en": "Relaxation and deep-tissue therapies, sauna and steam rooms, and quiet suites with advance booking."
+      }
+    },
+    {
+      "id": "padel-courts",
+      "category": "recreation",
+      "bookable": true,
+      "bookingType": "padel",
+      "synonyms": {
+        "ar": ["بادل", "ملعب", "رياضة", "تدريب"],
+        "en": ["padel", "court", "sports", "coaching"]
+      },
+      "name": { "ar": "ملاعب البادل", "en": "Padel Courts" },
+      "hours": { "open": "06:00", "close": "00:00", "crossesMidnight": true },
+      "hoursDisplay": { "ar": "06:00 ص – 12:00 ص", "en": "06:00 AM – 12:00 AM" },
+      "details": {
+        "ar": "ملعبان خارجيان بإضاءة ليلية، مع إمكانية استئجار المضارب والكرات وحجز المدربين.",
+        "en": "Two floodlit outdoor courts with racket and ball rentals plus optional coaching sessions."
+      }
+    }
+  ],
+
+  "faq": [
+    {
+      "id": "faq-checkin-checkout",
+      "keywords": { "ar": ["تسجيل الوصول", "المغادرة", "الدخول", "الخروج"], "en": ["check-in", "check-out", "arrival", "departure"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-cancellation",
+      "keywords": { "ar": ["إلغاء", "استرداد", "تغيير الحجز"], "en": ["cancellation", "refund", "change booking"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-children",
+      "keywords": { "ar": ["أطفال", "طفل", "سرير إضافي"], "en": ["children", "kids", "extra bed"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-pets",
+      "keywords": { "ar": ["حيوانات أليفة", "قطة", "كلب"], "en": ["pets", "dog", "cat"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-parking",
+      "keywords": { "ar": ["موقف", "مواقف السيارات", "ركن السيارة"], "en": ["parking", "car park"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-location",
+      "keywords": { "ar": ["العنوان", "الموقع", "كيف أصل"], "en": ["address", "location", "directions"] },
+      "answer": { "ar": null, "en": null }
+    },
+    {
+      "id": "faq-taxes",
+      "keywords": { "ar": ["ضرائب", "رسوم", "شامل"], "en": ["taxes", "fees", "service charge"] },
+      "answer": { "ar": null, "en": null }
+    }
+  ],
+
+  "quickReplies": [
+    {
+      "id": "qr-rooms",
+      "ar": "عرض الغرف والأجنحة والفلل والأسعار",
+      "en": "Show rooms, suites, villas, and rates"
+    },
+    {
+      "id": "qr-packages",
+      "ar": "الباقات المتاحة (شهر العسل وذكرى الزواج)",
+      "en": "Available packages (honeymoon and anniversary)"
+    },
+    {
+      "id": "qr-honeymoon",
+      "ar": "تفاصيل باقة شهر العسل",
+      "en": "Honeymoon package details"
+    },
+    {
+      "id": "qr-dining-hours",
+      "ar": "مواعيد المطاعم والكوفي شوب واللاونج",
+      "en": "Restaurant, coffee shop, and lounge hours"
+    },
+    {
+      "id": "qr-spa-padel",
+      "ar": "طلب حجز السبا أو ملاعب البادل",
+      "en": "Request a spa or padel booking"
+    },
+    {
+      "id": "qr-pool-villa",
+      "ar": "ما مزايا الفيلا ذات المسبح الخاص؟",
+      "en": "What are the private pool villa perks?"
+    }
+  ],
+
+  "_todoBeforeLaunch": [
+    "Honeymoon price (950 for 3 nights) is below 3 x Executive Suite (960): fix the price or fill priceNote to explain the discount.",
+    "Anniversary package: fill roomType (340/night is above the Deluxe and Suite rates).",
+    "Confirm resort.timezone (assumed Africa/Cairo) and whether taxesIncluded is true or false.",
+    "Fill botPolicy.escalation contacts and bookingFlow.destination.",
+    "Fill every faq answer (null means the bot will refer the guest to the team)."
+  ]
+}

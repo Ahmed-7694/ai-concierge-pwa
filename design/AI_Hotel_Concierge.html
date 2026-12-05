@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia — AI Hotel Concierge</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7faa2c2118bc7c19===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#0C0D10',
+        'slate-glass': '#15171D',
+        'champagne-gold': '#D4AF37',
+        'champagne-light': '#E5C76B',
+        'muted-bronze': '#2A261D',
+        'warm-ivory': '#F8F6F0',
+        'muted-stone': '#9E9A90',
+        'primary': '#D4AF37',
+        'on-primary': '#0C0D10',
+        'primary-container': '#241A00',
+        'on-primary-container': '#FFEFCC',
+        'secondary': '#E5C76B',
+        'on-secondary': '#0C0D10',
+        'surface': '#0C0D10',
+        'on-surface': '#F8F6F0',
+        'surface-container-low': '#121419',
+        'surface-container': '#15171D',
+        'surface-container-high': '#1E2028',
+        'on-surface-variant': '#9E9A90',
+        'outline': '#2A261D',
+        'outline-variant': '#3D372A',
+        'success': '#6EE7B7',
+        'on-success': '#052E16',
+        'error': '#FFB4AB',
+        'on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'voice-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'voice-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'voice-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@500;600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes voiceWave {
+      0%, 100% {
+        transform: scaleY(0.45);
+        opacity: 0.65;
+      }
+      50% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+    }
+    @keyframes haloBreathe {
+      0%, 100% {
+        transform: scale(0.98);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scale(1.03);
+        opacity: 0.85;
+      }
+    }
+    .wave-bar {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: voiceWave 1800ms ease-in-out infinite;
+    }
+    .halo-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: haloBreathe 3200ms ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar,
+      .halo-ring {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen w-full max-w-md mx-auto bg-surface flex flex-col justify-between relative">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full px-page-margin pt-gutter-lg pb-gutter-sm flex items-center justify-between gap-gutter-md z-10">
+      <!-- Left: Monogram Emblem + Brand Title -->
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-surface-container border border-outline flex items-center justify-center shrink-0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.45"></circle>
+            <path d="M12 5L7.2 17.5H9.1L10.3 14.2H13.7L14.9 17.5H16.8L12 5ZM10.9 12.6L12 9.4L13.1 12.6H10.9Z" fill="#E5C76B"></path>
+            <path d="M6.5 19H17.5" stroke="#D4AF37" stroke-width="1.1" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-lg text-on-surface tracking-wide" data-design-text-token="title-lg">Aurelia</span>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Private Concierge</span>
+        </div>
+      </div>
+
+      <!-- Right: Language Pill Toggle + QR Scanner Button -->
+      <div class="flex items-center gap-gutter-sm">
+        <button id="lang-toggle" type="button" aria-label="Toggle language between Arabic and English" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <span class="font-label text-label-md text-secondary" data-design-text-token="label-md">عربي</span>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">/</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">EN</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Scan suite QR code" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container border border-outline text-on-surface transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 8V6C4 4.89543 4.89543 4 6 4H8" stroke="#E5C76B" stroke-width="1.6" stroke-linecap="round"></path>
+            <path d="M16 4H18C19.1046 4 20 4.89543 20 6V8" stroke="#E5C76B" stroke-width="1.6" stroke-linecap="round"></path>
+            <path d="M20 16V18C20 19.1046 19.1046 20 18 20H16" stroke="#E5C76B" stroke-width="1.6" stroke-linecap="round"></path>
+            <path d="M8 20H6C4.89543 20 4 19.1046 4 18V16" stroke="#E5C76B" stroke-width="1.6" stroke-linecap="round"></path>
+            <rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.75" stroke="#F8F6F0" stroke-width="1.4"></rect>
+            <rect x="13" y="7.5" width="3.5" height="3.5" rx="0.75" stroke="#F8F6F0" stroke-width="1.4"></rect>
+            <rect x="7.5" y="13" width="3.5" height="3.5" rx="0.75" stroke="#F8F6F0" stroke-width="1.4"></rect>
+            <path d="M13 13H16.5V16.5H14.75" stroke="#D4AF37" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col justify-between px-page-margin pb-24 gap-gutter-lg">
+
+      <!-- Center Interactive Concierge Stage -->
+      <section aria-label="Voice concierge stage" class="flex flex-col items-center justify-center pt-gutter-sm pb-gutter-xs gap-gutter-md">
+        <div class="relative flex items-center justify-center">
+          <!-- Concentric Sound Wave Rings + Stylized Vector Concierge Avatar -->
+          <svg width="210" height="210" viewBox="0 0 210 210" fill="none" role="img" aria-label="Poised hotel concierge avatar with active gold voice halo">
+            <defs>
+              <radialGradient id="goldHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.24"></stop>
+                <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.08"></stop>
+                <stop offset="100%" stop-color="#0C0D10" stop-opacity="0"></stop>
+              </radialGradient>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E5C76B"></stop>
+                <stop offset="50%" stop-color="#D4AF37"></stop>
+                <stop offset="100%" stop-color="#8D7521"></stop>
+              </linearGradient>
+              <linearGradient id="suitGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stop-color="#1E2028"></stop>
+                <stop offset="100%" stop-color="#121419"></stop>
+              </linearGradient>
+              <clipPath id="avatarClip">
+                <circle cx="105" cy="105" r="56"></circle>
+              </clipPath>
+            </defs>
+
+            <!-- Soft ambient halo -->
+            <circle cx="105" cy="105" r="100" fill="url(#goldHalo)"></circle>
+
+            <!-- Concentric sound wave rings -->
+            <circle class="halo-ring" cx="105" cy="105" r="94" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.22" stroke-dasharray="3 5"></circle>
+            <circle class="halo-ring" cx="105" cy="105" r="80" stroke="#E5C76B" stroke-width="1" stroke-opacity="0.34" style="animation-delay: 400ms;"></circle>
+            <circle class="halo-ring" cx="105" cy="105" r="68" stroke="#D4AF37" stroke-width="1.2" stroke-opacity="0.48" style="animation-delay: 800ms;"></circle>
+
+            <!-- Avatar Backing Circle -->
+            <circle cx="105" cy="105" r="57" fill="#15171D" stroke="url(#ringGrad)" stroke-width="1.75"></circle>
+
+            <!-- Stylized Vector Hotel Concierge / Front-Desk Host -->
+            <g clip-path="url(#avatarClip)">
+              <!-- Subtle architectural arch backdrop -->
+              <path d="M62 162V106C62 82.2518 81.2518 63 105 63C128.748 63 148 82.2518 148 106V162H62Z" fill="#181A22"></path>
+              <path d="M74 162V108C74 90.8792 87.8792 77 105 77C122.121 77 136 90.8792 136 108V162" stroke="#2A261D" stroke-width="1"></path>
+
+              <!-- Tailored Concierge Jacket & Shoulders -->
+              <path d="M56 164C58 140 74 129 93 126L105 138L117 126C136 129 152 140 154 164H56Z" fill="url(#suitGrad)" stroke="#2A261D" stroke-width="1"></path>
+              <!-- Crisp Ivory Shirt & Lapels -->
+              <path d="M93 126L105 144L117 126L112 123H98L93 126Z" fill="#F8F6F0" fill-opacity="0.92"></path>
+              <path d="M89 127L101 146L95 149L85 131L89 127Z" fill="#232630" stroke="#D4AF37" stroke-width="0.6" stroke-opacity="0.5"></path>
+              <path d="M121 127L109 146L115 149L125 131L121 127Z" fill="#232630" stroke="#D4AF37" stroke-width="0.6" stroke-opacity="0.5"></path>
+              <!-- Gold Concierge Bowtie & Lapel Pin -->
+              <path d="M100 128L105 130.5L110 128V133L105 130.5L100 133V128Z" fill="#D4AF37"></path>
+              <circle cx="116" cy="140" r="1.6" fill="#E5C76B"></circle>
+
+              <!-- Neck & Poised Head -->
+              <path d="M98 117V126C98 128.5 101 130 105 130C109 130 112 128.5 112 126V117H98Z" fill="#DFC7A7"></path>
+              <path d="M89 96C89 85.5 96.2 78 105 78C113.8 78 121 85.5 121 96V102C121 112.5 113.8 120 105 120C96.2 120 89 112.5 89 102V96Z" fill="#EBD6BA"></path>
+
+              <!-- Refined Hair Silhouette -->
+              <path d="M88 97C88 83.5 95.5 75 105 75C114.5 75 122 83.5 122 97C120 89.5 115 85 105 85C95 85 90 89.5 88 97Z" fill="#1C1915"></path>
+              <path d="M89 93C92 84 98 81 105 81C112 81 118 84 121 93" stroke="#D4AF37" stroke-width="0.65" stroke-opacity="0.45"></path>
+
+              <!-- Minimalist Facial Features -->
+              <path d="M97 97.5C98 96.5 100 96.5 101 97.5" stroke="#2A261D" stroke-width="1.3" stroke-linecap="round"></path>
+              <path d="M109 97.5C110 96.5 112 96.5 113 97.5" stroke="#2A261D" stroke-width="1.3" stroke-linecap="round"></path>
+              <path d="M101.5 108.5C103.5 110 106.5 110 108.5 108.5" stroke="#9E7B56" stroke-width="1.2" stroke-linecap="round"></path>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Minimalist Audio Waveform Bars + Status Caption -->
+        <div class="flex flex-col items-center gap-gutter-sm">
+          <svg width="136" height="24" viewBox="0 0 136 24" fill="none" aria-hidden="true">
+            <rect class="wave-bar" x="8" y="9" width="2.5" height="6" rx="1.25" fill="#D4AF37" style="animation-delay: 0ms;"></rect>
+            <rect class="wave-bar" x="17" y="6" width="2.5" height="12" rx="1.25" fill="#D4AF37" style="animation-delay: 140ms;"></rect>
+            <rect class="wave-bar" x="26" y="4" width="2.5" height="16" rx="1.25" fill="#E5C76B" style="animation-delay: 280ms;"></rect>
+            <rect class="wave-bar" x="35" y="7" width="2.5" height="10" rx="1.25" fill="#D4AF37" style="animation-delay: 420ms;"></rect>
+            <rect class="wave-bar" x="44" y="3" width="2.5" height="18" rx="1.25" fill="#E5C76B" style="animation-delay: 560ms;"></rect>
+            <rect class="wave-bar" x="53" y="5" width="2.5" height="14" rx="1.25" fill="#D4AF37" style="animation-delay: 700ms;"></rect>
+            <rect class="wave-bar" x="62" y="2" width="2.5" height="20" rx="1.25" fill="#E5C76B" style="animation-delay: 840ms;"></rect>
+            <rect class="wave-bar" x="71" y="2" width="2.5" height="20" rx="1.25" fill="#E5C76B" style="animation-delay: 700ms;"></rect>
+            <rect class="wave-bar" x="80" y="5" width="2.5" height="14" rx="1.25" fill="#D4AF37" style="animation-delay: 560ms;"></rect>
+            <rect class="wave-bar" x="89" y="3" width="2.5" height="18" rx="1.25" fill="#E5C76B" style="animation-delay: 420ms;"></rect>
+            <rect class="wave-bar" x="98" y="7" width="2.5" height="10" rx="1.25" fill="#D4AF37" style="animation-delay: 280ms;"></rect>
+            <rect class="wave-bar" x="107" y="4" width="2.5" height="16" rx="1.25" fill="#E5C76B" style="animation-delay: 140ms;"></rect>
+            <rect class="wave-bar" x="116" y="6" width="2.5" height="12" rx="1.25" fill="#D4AF37" style="animation-delay: 70ms;"></rect>
+            <rect class="wave-bar" x="125" y="9" width="2.5" height="6" rx="1.25" fill="#D4AF37" style="animation-delay: 0ms;"></rect>
+          </svg>
+
+          <p id="voice-status" class="font-label text-label-md text-secondary tracking-wide" data-design-text-token="label-md">
+            Listening • Ready to assist
+          </p>
+        </div>
+      </section>
+
+      <!-- Lower Conversation & Quick-Action Service Cards Area -->
+      <section aria-label="Conversation and quick actions" class="flex flex-col gap-gutter-lg">
+        <!-- Compact Chat Message Feed -->
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Concierge Greeting Bubble -->
+          <div class="max-w-[85%] self-start rounded-lg bg-surface-container border border-outline px-gutter-lg py-gutter-md">
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+              Good evening, Mr. Vance. How may I assist with your stay tonight?
+            </p>
+          </div>
+
+          <!-- Guest Prompt Chip / Bubble -->
+          <div class="max-w-[82%] self-end rounded-lg bg-surface-container-high border border-outline-variant px-gutter-lg py-gutter-sm">
+            <p id="guest-prompt-text" class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+              Can you arrange late checkout for 2 PM tomorrow?
+            </p>
+          </div>
+        </div>
+
+        <!-- 2-Column Quick-Action Service Cards -->
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Room Service -->
+          <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" type="button" class="h-full text-left rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="w-9 h-9 rounded-md bg-surface-container-low border border-outline flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M3 17H21" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M5 17C5 12.5817 8.13401 9 12 9C15.866 9 19 12.5817 19 17" stroke="#E5C76B" stroke-width="1.5"></path>
+                <path d="M12 6V9" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"></path>
+                <circle cx="12" cy="5" r="1" fill="#E5C76B"></circle>
+              </svg>
+            </span>
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Room Service</span>
+          </button>
+
+          <!-- Spa & Pool -->
+          <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" type="button" class="h-full text-left rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="w-9 h-9 rounded-md bg-surface-container-low border border-outline flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4C12 4 8.5 8.5 8.5 12C8.5 14.2 10 16 12 16C14 16 15.5 14.2 15.5 12C15.5 8.5 12 4 12 4Z" stroke="#E5C76B" stroke-width="1.5" stroke-linejoin="round"></path>
+                <path d="M4 18.5C6.5 17.5 9.5 19.5 12 18.5C14.5 17.5 17.5 19.5 20 18.5" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Spa &amp; Pool</span>
+          </button>
+
+          <!-- Late Checkout -->
+          <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" type="button" class="h-full text-left rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="w-9 h-9 rounded-md bg-surface-container-low border border-outline flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8" stroke="#E5C76B" stroke-width="1.5"></circle>
+                <path d="M12 8V12L14.8 13.8" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Late Checkout</span>
+          </button>
+
+          <!-- Local Dining -->
+          <button data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" type="button" class="h-full text-left rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:border-outline-variant hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span class="w-9 h-9 rounded-md bg-surface-container-low border border-outline flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M7 4V11C7 12.6569 8.34315 14 10 14V20" stroke="#E5C76B" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M10 4V10" stroke="#E5C76B" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M13 4V11C13 12.6569 11.6569 14 10 14" stroke="#E5C76B" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M17 4V20" stroke="#D4AF37" stroke-width="1.5" stroke-linecap="round"></path>
+                <path d="M17 4C18.6569 4 20 5.79086 20 8C20 10.2091 18.6569 12 17 12" stroke="#D4AF37" stroke-width="1.5"></path>
+              </svg>
+            </span>
+            <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Local Dining</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Fixed Input Dock -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md px-page-margin pb-gutter-lg pt-gutter-sm bg-surface z-20 border-t border-outline">
+      <form id="concierge-form" class="flex items-center gap-gutter-sm rounded-full bg-surface-container border border-outline pl-gutter-lg pr-gutter-xs py-gutter-xs focus-within:border-primary">
+        <label for="concierge-input" class="sr-only">Ask concierge anything</label>
+        <input id="concierge-input" type="text" placeholder="Ask concierge anything..." class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+        <button id="mic-btn" type="button" aria-label="Activate voice concierge" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary shrink-0 transition-opacity duration-state-change ease-state-change hover:opacity-90 active:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="9" y="4" width="6" height="10" rx="3" stroke="#0C0D10" stroke-width="1.75"></rect>
+            <path d="M6 11C6 14.3137 8.68629 17 12 17C15.3137 17 18 14.3137 18 11" stroke="#0C0D10" stroke-width="1.75" stroke-linecap="round"></path>
+            <path d="M12 17V20" stroke="#0C0D10" stroke-width="1.75" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        <button type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant text-on-surface shrink-0 transition-colors duration-state-change ease-state-change hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12H19" stroke="#F8F6F0" stroke-width="1.75" stroke-linecap="round"></path>
+            <path d="M13 6L19 12L13 18" stroke="#E5C76B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById('voice-status');
+      const micBtn = document.getElementById('mic-btn');
+      const form = document.getElementById('concierge-form');
+      const input = document.getElementById('concierge-input');
+      const guestPrompt = document.getElementById('guest-prompt-text');
+      const langToggle = document.getElementById('lang-toggle');
+      let listening = true;
+
+      if (micBtn && statusEl) {
+        micBtn.addEventListener('click', function () {
+          listening = !listening;
+          statusEl.textContent = listening ? 'Listening • Ready to assist' : 'Tap microphone to speak';
+        });
+      }
+
+      if (form && input && guestPrompt) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const val = input.value.trim();
+          if (val) {
+            guestPrompt.textContent = val;
+            input.value = '';
+          }
+        });
+      }
+
+      if (langToggle) {
+        langToggle.addEventListener('click', function () {
+          const isRtl = document.documentElement.getAttribute('dir') === 'rtl';
+          document.documentElement.setAttribute('dir', isRtl ? 'ltr' : 'rtl');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
